@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>داشبورد مدیر تابش</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="/admin/admin.js" defer></script>
+  <script src="/admin/dashboard-core.js" defer></script>
+  <script src="/admin/dashboard-load.js" defer></script>
+  <script src="/admin/dashboard-detail.js" defer></script>
+  <script src="/admin/dashboard-submit.js" defer></script>
+  <script src="/admin/dashboard-actions.js" defer></script>
+</head>
+<body class="admin-page">
+  <nav id="tabeshAdminNav" class="navbar navbar-expand-lg navbar-dark px-3">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="/admin">تابش — پنل مدیریت</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNav" aria-expanded="false">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="adminNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          <li class="nav-item"><a class="nav-link active" href="/admin">داشبورد</a></li>
+          <li class="nav-item"><a class="nav-link" href="#" onclick="logout()">خروج</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="admin-layout">
+    <aside class="admin-sidebar" role="navigation" aria-label="منوی مدیریت">
+      <nav class="nav flex-column">
+        <a class="active" href="#requests">فهرست درخواست‌ها</a>
+        <a href="#export">خروجی CSV</a>
+      </nav>
+    </aside>
+
+    <main class="admin-content" role="main">
+      <div id="sessionAlert" class="alert alert-info mb-4" style="display:none;"></div>
+
+      <section id="requests" aria-labelledby="requestsTitle">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+          <h2 id="requestsTitle" class="h4 mb-0">فهرست درخواست‌ها</h2>
+          <div class="btn-group">
+            <select id="statusFilter" class="form-select form-select-sm" style="width:auto;" aria-label="فیلتر وضعیت">
+              <option value="">همه وضعیت‌ها</option>
+              <option value="new">جدید</option>
+              <option value="in_progress">در حال بررسی</option>
+              <option value="follow_up">پیگیری</option>
+              <option value="completed">تکمیل شده</option>
+              <option value="rejected">رد شده</option>
+            </select>
+            <select id="typeFilter" class="form-select form-select-sm" style="width:auto;" aria-label="فیلتر نوع">
+              <option value="">همه نوع‌ها</option>
+              <option value="contact">تماس</option>
+              <option value="product_inquiry">استعلام محصول</option>
+            </select>
+            <input type="text" id="searchFilter" class="form-control form-control-sm" placeholder="جستجو نام/تماس/محصول/پیام" style="max-width:300px;" aria-label="جستجو">
+            <button type="button" class="btn btn-primary btn-sm" id="loadBtn">
+              <span id="loadSpinner" class="loader hidden me-2"></span>بارگذاری
+            </button>
+          </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table mb-0" id="requestsTable">
+                <thead>
+                  <tr>
+                    <th scope="col" style="width:60px;">شناسه</th>
+                    <th scope="col">نوع</th>
+                    <th scope="col">نام</th>
+                    <th scope="col">اطلاعات تماس</th>
+                    <th scope="col">موضوع / محصول</th>
+                    <th scope="col" style="width:140px;">وضعیت</th>
+                    <th scope="col" style="width:160px;">تاریخ</th>
+                    <th scope="col" style="width:100px;">عملیات</th>
+                  </tr>
+                </thead>
+                <tbody id="requestsBody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer py-3 d-flex flex-wrap justify-content-between align-items-center" id="pagination">
+            <span class="text-muted small" id="pageInfo">صفحه ۱ از ۱</span>
+            <nav aria-label="صفحه‌بندی">
+              <ul class="pagination pagination-sm mb-0">
+                <li class="page-item disabled"><button class="page-link" id="prevBtn" disabled>قبلی</button></li>
+                <li class="page-item disabled"><button class="page-link" id="nextBtn" disabled>بعدی</button></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </section>
+
+      <section id="export" aria-labelledby="exportTitle" class="mt-5">
+        <h2 id="exportTitle" class="h4 mb-3">خروجی CSV</h2>
+        <div class="export-section">
+          <p class="mb-3">فیلترهای جاری اعمال شده‌اند. برای دریافت فایل CSV با همان فیلترها دکمه زیر را بزنید.</p>
+          <button type="button" class="btn btn-success" id="exportBtn">
+            <span id="exportSpinner" class="loader hidden me-2"></span>دانلود CSV
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="detailTitle">جزئیات درخواست</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="بستن"></button>
+        </div>
+        <div class="modal-body" id="detailBody"></div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">بستن</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
