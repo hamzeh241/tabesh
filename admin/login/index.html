@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ورود مدیر تابش</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="/admin/admin.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/admin/admin.js"></script>
+</head>
+<body class="bg-navy-950 text-white">
+  <nav id="tabeshAdminNav" class="navbar navbar-expand-lg navbar-dark bg-dark px-3">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold" href="/">تابش</a>
+      <div class="d-flex align-items-center">
+        <button type="button" class="btn btn-outline-light btn-sm ms-2 ms-lg-3" onclick="location.href='/'">بازگشت</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container d-flex align-items-start justify-content-center" style="min-height: 80vh; padding-top: 2rem;">
+    <div class="col-12 col-md-8 col-lg-5">
+      <div class="card shadow-sm border-0" style="background: #fff; color: #141c26; border-radius: 10px;">
+        <div class="card-header text-center py-2">
+          <h1 class="h4 mb-0">ورود مدیر تابش</h1>
+        </div>
+        <div class="card-body">
+          <form id="loginForm">
+            <div class="mb-3">
+              <label for="username" class="form-label">نام کاربری</label>
+              <input type="text" id="username" class="form-control" placeholder="نام کاربری مدیر" autocomplete="username" required>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">رمز عبور</label>
+              <input type="password" id="password" class="form-control" placeholder="رمز عبور مدیر" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 py-2">ورود به پنل</button>
+          </form>
+        </div>
+        <div class="card-footer text-center text-muted small" id="loginResult"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var usernameEl = document.getElementById('username');
+      var passwordEl = document.getElementById('password');
+      var resultEl = document.getElementById('loginResult');
+      resultEl.textContent = '';
+      try {
+        var res = await window.tabeshAdminApi.login(usernameEl.value, passwordEl.value);
+        if (res.ok) {
+          window.location.href = '/admin';
+        } else {
+          resultEl.textContent = (res.data && res.data.error && res.data.error.message) || 'خطا در ورود.';
+          try { window.tabeshAdminApi.clearCsrfToken(); } catch (e2) {}
+        }
+      } catch (err) {
+        resultEl.textContent = 'خطا: ' + (err && err.message ? err.message : 'نامشخص');
+      }
+    });
+  </script>
+</body>
+</html>
